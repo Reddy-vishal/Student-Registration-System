@@ -297,3 +297,23 @@ textarea {
         font-size: 12px;
     }
 }
+
+/* ==============================
+   TWO-COLUMN FORM LAYOUT
+============================== */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+}
+
+.form-grid .form-group.full {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
