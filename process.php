@@ -1,37 +1,70 @@
-
 <?php
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    exit("Please submit the registration form first.");
+    header("Location: index.php");
+    exit;
 }
 
-function clean($value) {
-    return htmlspecialchars(trim($value ?? ""), ENT_QUOTES, "UTF-8");
+function clean($data) {
+    return htmlspecialchars(trim($data ?? ""), ENT_QUOTES, "UTF-8");
 }
 
 $fullname = clean($_POST["fullname"] ?? "");
-$usn      = clean($_POST["usn"] ?? "");
-$email    = trim($_POST["email"] ?? "");
-$mobile   = clean($_POST["mobile"] ?? "");
-$dob      = clean($_POST["dob"] ?? "");
-$gender   = clean($_POST["gender"] ?? "");
-$course   = clean($_POST["course"] ?? "");
-$branch   = clean($_POST["branch"] ?? "");
-$year     = clean($_POST["year"] ?? "");
-$college  = clean($_POST["college"] ?? "");
-$address  = clean($_POST["address"] ?? "");
+$usn = clean($_POST["usn"] ?? "");
+$email = clean($_POST["email"] ?? "");
+$mobile = clean($_POST["mobile"] ?? "");
+$dob = clean($_POST["dob"] ?? "");
+$gender = clean($_POST["gender"] ?? "");
+$course = clean($_POST["course"] ?? "");
+$branch = clean($_POST["branch"] ?? "");
+$year = clean($_POST["year"] ?? "");
+$college = clean($_POST["college"] ?? "");
+$address = clean($_POST["address"] ?? "");
+
+$errors = [];
 
 if (
-    $fullname === "" || $usn === "" || $mobile === "" ||
-    $dob === "" || $gender === "" || $course === "" ||
-    $branch === "" || $year === "" || $college === "" ||
-    $address === "" || !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-    !preg_match("/^[0-9]{10}$/", $mobile)
+    !$fullname || !$usn || !$email || !$mobile ||
+    !$dob || !$gender || !$course || !$branch ||
+    !$year || !$college || !$address
 ) {
-    exit("Invalid or incomplete registration details. Please go back and check the form.");
+    $errors[] = "All fields are required.";
 }
 
-$email = htmlspecialchars($email, ENT_QUOTES, "UTF-8");
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    $errors[] = "Invalid email address.";
+}
+
+if (!preg_match("/^[0-9]{10}$/", $mobile)) {
+    $errors[] = "Invalid mobile number.";
+}
+
+if (!isset($_POST["agreement"])) {
+    $errors[] = "Please accept the confirmation checkbox.";
+}
+
+if ($errors) {
+    echo "<h2>Registration Error</h2>";
+    foreach ($errors as $error) {
+        echo "<p>" . htmlspecialchars($error) . "</p>";
+    }
+    echo '<a href="index.php">Go Back</a>';
+    exit;
+}
+
+$details = [
+    "Full Name" => $fullname,
+    "USN" => $usn,
+    "Email Address" => $email,
+    "Mobile Number" => $mobile,
+    "Date of Birth" => $dob,
+    "Gender" => $gender,
+    "Course" => $course,
+    "Branch" => $branch,
+    "Year of Study" => $year,
+    "College Name" => $college,
+    "Address" => $address
+];
 
 ?>
 
@@ -40,97 +73,43 @@ $email = htmlspecialchars($email, ENT_QUOTES, "UTF-8");
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registration Successful</title>
+    <title>Registration Successful | EduRegister</title>
     <link rel="stylesheet" href="style.css">
-
-    <style>
-        .result {
-            background: white;
-            max-width: 750px;
-            margin: 50px auto;
-            padding: 35px;
-            border-radius: 15px;
-            box-shadow: 0 8px 30px rgba(20,50,90,0.09);
-        }
-
-        .success {
-            text-align: center;
-            color: #13864b;
-            margin-bottom: 25px;
-        }
-
-        .success h1 {
-            margin-bottom: 10px;
-        }
-
-        .details {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 18px;
-        }
-
-        .detail {
-            padding: 13px;
-            background: #f1f5fb;
-            border-radius: 8px;
-            overflow-wrap: anywhere;
-        }
-
-        .detail strong {
-            display: block;
-            color: #1265a3;
-            margin-bottom: 7px;
-            font-size: 13px;
-        }
-
-        .back {
-            display: block;
-            text-align: center;
-            margin-top: 25px;
-            color: #1265a3;
-        }
-
-        @media(max-width: 600px) {
-            .details {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
 </head>
-
 <body>
 
-<header class="header">
-    <h2>EduRegister</h2>
-    <span>Application Result</span>
-</header>
+<div class="result-container">
 
-<div class="result">
-
-    <div class="success">
-        <h1>✓ Registration Successful!</h1>
-        <p>Your application details have been received.</p>
+    <div class="success-banner">
+        <div class="success-icon">✓</div>
+        <h1>Registration Successful!</h1>
+        <p>Your registration has been submitted successfully.</p>
     </div>
 
-    <h2>Student Information</h2>
+    <div class="result-content">
 
-    <div class="details">
+        <div class="details-heading">
+            <h2>Registration Details</h2>
+            <p>Please review your submitted information below.</p>
+        </div>
 
-        <div class="detail"><strong>Full Name</strong><?= $fullname ?></div>
-        <div class="detail"><strong>USN / Student ID</strong><?= $usn ?></div>
-        <div class="detail"><strong>Email</strong><?= $email ?></div>
-        <div class="detail"><strong>Mobile</strong><?= $mobile ?></div>
-        <div class="detail"><strong>Date of Birth</strong><?= $dob ?></div>
-        <div class="detail"><strong>Gender</strong><?= $gender ?></div>
-        <div class="detail"><strong>Course</strong><?= $course ?></div>
-        <div class="detail"><strong>Branch</strong><?= $branch ?></div>
-        <div class="detail"><strong>Year</strong><?= $year ?></div>
-        <div class="detail"><strong>College</strong><?= $college ?></div>
-        <div class="detail"><strong>Address</strong><?= nl2br($address) ?></div>
+        <table class="details-table">
+            <?php foreach ($details as $label => $value): ?>
+                <tr>
+                    <th><?php echo $label; ?></th>
+                    <td><?php echo $value; ?></td>
+                </tr>
+            <?php endforeach; ?>
+        </table>
+
+        <div class="result-footer">
+            <p>Thank you for registering with EduRegister!</p>
+            <a href="index.php" class="back-btn">
+                ← Register Another Student
+            </a>
+        </div>
 
     </div>
-
-    <a href="index.php" class="back">← Back to Registration Form</a>
 
 </div>
 
